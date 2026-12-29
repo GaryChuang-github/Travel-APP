@@ -1,5 +1,5 @@
-const prefix='tabi:'+self.registration.scope+':',key=prefix+'1.2.1', files=['./','./index.html','./manifest.webmanifest']
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
+const prefix='tabi:'+self.registration.scope+':',key=prefix+'2.2.1', files=['./','./index.html','./manifest.webmanifest']
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim()))
 self.onfetch=e=>{
  const u=new URL(e.request.url)

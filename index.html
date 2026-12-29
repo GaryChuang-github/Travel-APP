@@ -20,24 +20,29 @@ time{color:#b13824;font:bold 15px system-ui}h3{font-size:18px;margin:4px 0}svg{w
 #members button{width:auto;flex:none;margin:0;font-size:14px;background:#ad3e27}
 #sync{font-size:13px;text-align:right;margin:6px 5%;color:#21605b}#sync:empty{display:none}
 #manage .plain{background:#eee9e0;color:#153546}
+#demo,.import{min-height:48px;border:1px solid #ded6c6;border-radius:13px;background:#fffdf6;font-weight:600;color:#183f45;display:flex;flex:1;align-items:center;justify-content:center;font-size:15px}
+#gate{padding:22px 18px;margin:20px 5%}#gate h2{font:700 25px/1.4 serif}#gate .row{gap:9px;margin:18px 0 10px}#gate small{font-size:13px}#login{background:#163c47}#login:disabled{opacity:.6}#hero{background-position:center;background-size:cover}#hint{line-height:1.7}
+#keybox input{width:100%;height:44px;padding:8px;border:1px solid #ddd;border-radius:10px;font:inherit}#keybox{margin:14px 0}
+#local{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}#gate:focus-within .import:has(:focus){outline:2px solid #b93623}
 </style></head><body>
 <header><b><i>旅</i>日手帖</b><button id="statusBtn">安裝說明</button></header>
 <div id="hero"><h1>旅日手帖</h1><small>TRAVEL JOURNAL</small></div>
 <div id="notice" role="alert"></div><div id="sync" role="status"></div>
-<article id="gate"><em>PRIVATE JOURNAL</em><h2>開啟私人行程</h2><p id="hint">請使用已獲授權的 Google 帳號。首次使用時，請在雲端硬碟中選取行程檔。</p>
-<button class="action" id="login" disabled>使用 Google 帳號登入</button>
-<button class="action" id="pick" hidden>選取雲端硬碟行程檔</button></article>
+<article id="gate"><em>TRAVEL JOURNAL　・　1.2.1</em><h2>打開你的旅程</h2><p id="hint">登入後查看私人行程。首次連線時，請從 Google Drive 選取 Tabi-Trip 開頭的 JSON 檔。</p>
+<button class="action" id="login" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:8px;vertical-align:-5px"><path d="M19 21v-2a7 6 0 0 0-14 0v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>使用 Google 帳號登入</button>
+<div id="keybox" hidden><p>首次選檔需要受限制的 Google Picker 瀏覽器金鑰。僅於此頁使用，不會儲存。</p><input type="password" id="entryKey" autocomplete="off" aria-label="Picker 瀏覽器金鑰" placeholder="Picker 瀏覽器金鑰"></div>
+<button class="action" id="pick" hidden>選取雲端硬碟行程檔</button><div id="alternatives"><div class="row"><button id="demo">試看範例行程</button><label class="import">試看本機檔案<input type="file" id="local" accept=".json,application/json"></label></div><small>免登入試看，筆記與勾選不會同步。<br>本機檔案只在這台裝置開啟。</small></div></article>
 <main></main><nav></nav>
 <dialog id="manage"><h2>旅日手帖</h2><p id="me"></p>
 <div id="owner" hidden><h3>行程檢視權限</h3><div id="members"></div>
-<form id="invite"><input required type="email" autocomplete="off" placeholder="同行者的 Google 帳號" aria-label="Google 帳號"><button>授予檢視權限</button></form><p>只分享這份行程，不會共享個人筆記。請另外傳送 App 網址給同行者。</p></div>
+<form id="invite"><input required type="email" autocomplete="off" placeholder="同行者的 Google 帳號" aria-label="Google 帳號"><button>授予檢視權限</button></form><p>這會修改實際 Drive 權限。測試期間，受邀者也需列入 Google OAuth 測試名單。</p></div>
 <p id="msg" role="status"></p><button id="logout" hidden>登出並清除畫面</button>
 <p>使用 iPhone Safari 分享選單加入主畫面。連網登入後才能查看私人行程。</p>
-<small>v1.1.1</small><form method="dialog"><button class="plain">關閉</button></form></dialog>
+<small>v1.2.1</small><form method="dialog"><button class="plain">關閉</button></form></dialog>
 
 <script>
 // Only browser configuration. Never include a client secret or an access token.
-const CFG={clientId:'',pickerKey:'',projectNumber:'861975458790',fileId:''}
+const CFG={clientId:'861975458790-jj25a1uetcfohelad816cd6t1ctven24.apps.googleusercontent.com',pickerKey:'AIzaSyDB52_OfaGsJpGO_ofKHpVkB4iRAc_noZ8',projectNumber:'861975458790',fileId:'1RGGkgbUMH5w70exEg0uxY2WYIqtM3id3'}
 
 </script>
 
@@ -77,7 +82,7 @@ function render(){
  }else if(page===2){
  html='<h2 class="top">航班與住宿</h2><p>起降時間均為當地時間。</p>'+flights.map(([d,n,t,b])=>'<article><time>'+pad(dates[0].getUTCMonth()+1)+'/'+d+'　'+n+'</time><h3>'+t+'</h3>'+b+'</article>').join('')+hotels.map((h,i)=>'<article><time>'+stays[i][0]+'</time><h3>'+stays[i][1]+'</h3>'+h+'<p>'+stays[i][2]+'</p>'+map(h,'飯店地圖')+'</article>').join('')
  }else html='<h2 class="top">旅遊清單</h2><div id="count"></div>'+lists.map(([h,...l],i)=>'<article><h3>'+h+'</h3>'+l.map((t,j)=>box('l'+i+j,t)).join('')+'</article>').join('')
- main.innerHTML=html+'<footer>資料來源｜私人 Google Drive<br>v1.1.1 ・ 個人進度同步至自己的雲端硬碟</footer>'
+ main.innerHTML=html+'<footer>'+(sample?'試看模式 ・ 僅於此頁保留變更':'私人 Google Drive ・ 個人進度同步至自己的雲端硬碟')+'<br>v1.2.1</footer>'
  if(!page)$('textarea').value=state['n'+day]||''
  count();window.scrollTo(0,0)
 }
@@ -89,13 +94,51 @@ main.oninput=e=>{let t=e.target;state[t.dataset.key||'n'+day]=t.type==='checkbox
 
 <script>
 'use strict'
+let sample=false
+const demoDays=[
+ ['金澤到站','金澤站 → 香林坊','鼓門','近江町市場'],
+ ['庭園與茶屋','兼六園 → 東茶屋街','兼六園','東茶屋街'],
+ ['工藝散步','廣坂 → 長町','金澤21世紀美術館','長町武家屋敷跡'],
+ ['移動日','金澤 → 富山','金澤站','富岩運河環水公園'],
+ ['海岸慢旅','富山 → 高岡','雨晴海岸','高岡大佛'],
+ ['玻璃與河畔','西町 → 松川','富山市玻璃美術館','松川公園'],
+ ['帶回北陸的味道','富山 → 車站','富山城址公園','富山站']
+]
+function trial(data,kind){
+ if(session)return
+ sample=true;$('#gate').hidden=true;$('#statusBtn').textContent='退出試看';say('')
+ $('#sync').textContent=kind+' · 退出後清除試看紀錄'
+ openTrip(data,{})
+}
+$('#demo').onclick=()=>{
+ const days=demoDays.map(([title,route,a,b],i)=>[title,route,[
+ ['09:30–11:30',a,'上午從這裡出發，留些時間散步、拍照。',a],
+ ['12:00–13:30',i<3?'金澤午餐':'富山午餐','在附近找一家小店，試試當季海鮮。',a+' ランチ'],
+ ['14:00–16:30',b,i===6?'挑選返程伴手禮，預留進站時間。':'午後自由探索，傍晚回飯店休息。',b]
+ ]])
+ trial({start:'2027-04-05',title:['北陸慢旅','金澤・富山'],days,urls:['https://www.jreast.co.jp/','https://www.westjr.co.jp/'],labels:['JR 東日本','JR 西日本'],bookings:['05｜確認出發班次','08｜確認轉乘時間'],hotels:['金澤站','富山站'],stays:[['04/05 – 04/08','金澤站周邊','示範住宿・3 晚'],['04/08 – 04/11','富山站周邊','示範住宿・3 晚']],flights:[['05','去程示例','上午抵達','請依機票確認航廈'],['11','回程示例','傍晚出發','請預留報到時間']],lists:[['出發前','護照','交通票券','旅遊保險'],['隨身行李','充電線','折傘','保溫瓶']]},'範例行程')
+}
+$('#local').onchange=async e=>{
+ const f=e.target.files[0];e.target.value=''
+ if(!f||session)return
+ try{if(f.size>=500000)throw Error()
+ const trip=decode(JSON.parse(await f.text()))
+ if(trip.days.some(d=>!Array.isArray(d[2])||d[2].some(v=>!Array.isArray(v))))throw Error()
+ trial(trip,'本機試看')
+ }catch{lock('無法讀取，請選擇旅日手帖的 JSON 行程檔。')}
+}
+
+</script>
+
+<script>
+'use strict'
 const scopes='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata'
 const base='https://www.googleapis.com/drive/v3/',file='files/'+encodeURIComponent(CFG.fileId)
 let session=null,client,scriptReady
 const say=t=>$('#notice').textContent=t
 const message=t=>$('#msg').textContent=t
 function lock(text=''){
- const s=session;session=null
+ sample=false;$('#alternatives').hidden=false;$('#entryKey').value='';$('#keybox').hidden=true;const s=session;session=null
  if(s){clearInterval(s.poll);clearTimeout(s.expire);clearTimeout(s.timer);s.controller.abort();s.token='';s.picker?.dispose()}
  $('#manage').close();$('#me').textContent='';$('#members').replaceChildren();$('#invite').reset();message('')
  $('#sync').textContent='';$('#statusBtn').textContent='安裝說明'
@@ -138,7 +181,7 @@ function individual(meta,uid){
 }
 async function check(s){
  const m=await api(s,file+'?fields=id,trashed,mimeType,ownedByMe,size,permissions(id,type,role,deleted),version')
- if(!m.ownedByMe&&!m.permissions&&s.uid){
+ if(!m.ownedByMe&&!m.permissions?.length&&s.uid){
  const own=await api(s,file+'/permissions/'+encodeURIComponent(s.uid)+'?fields=id,type,role,deleted')
  m.permissions=[own]
  }
@@ -162,7 +205,7 @@ async function progress(s){
  return Object.fromEntries(Object.entries(obj).filter(([k,v])=>/^n\d+$/.test(k)?typeof v==='string':/^[bl]\d+$/.test(k)&&typeof v==='boolean'))
 }
 function scheduleSave(){
- const s=session;if(!s?.loaded)return
+ const s=session;if(sample||!s?.loaded)return
  s.dirty=true;$('#sync').textContent='正在儲存…';clearTimeout(s.timer)
  s.timer=setTimeout(()=>flush(s),600)
 }
@@ -189,23 +232,25 @@ async function flush(s){
 async function loadTrip(s,first=false){
  try{
  s.version=await check(s)
+ first=false; say('正在開啟行程…')
  const [raw,notes]=await Promise.all([api(s,file+'?alt=media'),progress(s)])
  if(session!==s)return
- openTrip(decode(raw),notes)
+ $('#entryKey').value='';openTrip(decode(raw),notes)
  $('#gate').hidden=true;$('#owner').hidden=!s.owner;$('#statusBtn').textContent=s.owner?'授權管理':'我的帳號';say('')
  s.loaded=true;s.poll=setInterval(()=>recheck(s),60000)
  }catch(e){
  if(s!==session)return
- if(first&&[403,404].includes(e.code)){$('#pick').hidden=false;say('首次使用請選取已分享給你的行程檔。若找不到，請確認登入帳號與檔案權限。');return}
+ if(first&&[403,404].includes(e.code)){$('#pick').hidden=false;$('#keybox').hidden=!!CFG.pickerKey;say('首次使用請選取已分享給你的行程檔。若找不到，請確認登入帳號與檔案權限。');return}
  lock(e.code?'無法取得行程或個人進度，請確認檔案權限與 Google 授權。':e.message)
  }
 }
 async function login(r){
+ if(sample||session){$('#login').disabled=false;return}
  $('#login').disabled=false
  if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,...scopes.split(' '))){say('未完成授權，請重新登入。');return}
  const s=session={token:r.access_token,controller:new AbortController()}
  s.expire=setTimeout(()=>{if(session===s)lock('登入已到期，請重新登入。')},Math.max(1,Number(r.expires_in)-15)*1000)
- $('#login').hidden=true;$('#logout').hidden=false;$('#statusBtn').textContent='我的帳號';say('正在確認存取權限…')
+ $('#alternatives').hidden=true;$('#login').hidden=true;$('#logout').hidden=false;$('#statusBtn').textContent='我的帳號';say('正在確認存取權限…')
  try{const {user}=await api(s,'about?fields=user(permissionId,emailAddress)')
  s.uid=user.permissionId;$('#me').textContent=user.emailAddress;await loadTrip(s,true)}
  catch{if(session===s)lock('無法確認 Google 帳號。')}
@@ -214,13 +259,17 @@ function script(src){return new Promise((resolve,reject)=>{const tag=document.cr
 $('#pick').onclick=async()=>{
  const s=session;if(!s)return
  try{
+ const browserKey=CFG.pickerKey||$('#entryKey').value.trim()
+ if(!browserKey){say('請輸入 Google Picker 瀏覽器金鑰。');return}
  scriptReady??=script('https://apis.google.com/js/api.js').then(()=>new Promise(resolve=>gapi.load('picker',resolve)))
  await scriptReady;if(s!==session)return
  const p=google.picker
- const builder=new p.PickerBuilder().setAppId(CFG.projectNumber).setDeveloperKey(CFG.pickerKey).setOAuthToken(s.token).setOrigin(location.origin)
- for(const mine of [true,false])builder.addView(new p.DocsView(p.ViewId.DOCS).setOwnedByMe(mine).setMode(p.DocsViewMode.LIST))
+ const builder=new p.PickerBuilder().setTitle('選擇 Tabi-Trip 行程檔').setAppId(CFG.projectNumber).setDeveloperKey(browserKey).setOAuthToken(s.token).setOrigin(location.origin)
+ for(const mine of [true,false])builder.addView(new p.DocsView(p.ViewId.DOCS).setOwnedByMe(mine).setQuery('Tabi-Trip').setMode(p.DocsViewMode.LIST))
  s.picker=builder.setCallback(data=>{
- if(session!==s||data.action!==p.Action.PICKED)return
+ if(session!==s)return
+ if(data.action===p.Action.ERROR){say('選檔器無法連線，請確認金鑰或重新登入。');return}
+ if(data.action!==p.Action.PICKED)return
  if(data.docs[0]?.id!==CFG.fileId){say('選到不同檔案，請重新選取這趟旅程的行程檔。');return}
  loadTrip(s)
  }).build();s.picker.setVisible(true)
@@ -260,15 +309,15 @@ $('#invite').onsubmit=e=>{
  e.preventDefault();const email=$('#invite input').value.trim()
  if(session?.owner&&confirm('允許 '+email+' 查看並下載完整行程？'))change(session,null,email)
 }
-$('#statusBtn').onclick=()=>{message('');$('#manage').showModal();if(session?.owner)members(session).catch(()=>message('讀取名單失敗。'))}
+$('#statusBtn').onclick=()=>{if(sample){lock();window.scrollTo(0,0);return}message('');$('#manage').showModal();if(session?.owner)members(session).catch(()=>message('讀取名單失敗。'))}
 $('#logout').onclick=()=>{if(!session?.dirty&&!session?.busy||confirm('仍有未同步的變更，確定登出？'))lock()}
 document.addEventListener('visibilitychange',()=>{if(session?.loaded){if(document.hidden)flush(session);else recheck(session)}})
 window.addEventListener('online',()=>{if(session?.loaded){recheck(session);flush(session)}})
 window.addEventListener('offline',()=>{if(session)lock('已離線，請連網登入。')})
-window.addEventListener('pagehide',()=>{if(session)lock()})
+window.addEventListener('pagehide',()=>{if(session||sample)lock()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
-if(!CFG.clientId.endsWith('.apps.googleusercontent.com')||!CFG.pickerKey||!/^\d+$/.test(CFG.projectNumber)||!/^[-\w]{10,}$/.test(CFG.fileId)){
- say('Google 登入尚未啟用，行程暫時無法開啟。')
+if(!CFG.clientId.endsWith('.apps.googleusercontent.com')||!/^\d+$/.test(CFG.projectNumber)||!/^[-\w]{10,}$/.test(CFG.fileId)){
+ say('尚未完成 Google 登入與行程檔設定，私人資料已鎖定。')
 }else script('https://accounts.google.com/gsi/client').then(()=>{
  client=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:scopes,callback:login,error_callback:()=>{$('#login').disabled=false;say('登入視窗已關閉，請重試。')}})
  $('#login').disabled=false;$('#login').onclick=()=>{$('#login').disabled=true;client.requestAccessToken({prompt:'select_account'})}
